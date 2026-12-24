@@ -1,104 +1,109 @@
-# DC-ELM327
+# DC-ELM327HC
 
+Aplicación Android para diagnóstico OBD-II con adaptadores ELM327. Incluye Bluetooth clásico SPP y BLE, tablero de sensores, lectura y borrado de códigos de falla (DTC), terminal AT y generación local de reportes PDF.
 
 <p align="center">
-  <a href="https://github.com/dcg0/DC-elm327HC/actions/workflows/security.yml"><img src="https://github.com/dcg0/DC-elm327HC/actions/workflows/security.yml/badge.svg" alt="Security checks"></a>
-  <a href="https://github.com/dcg0/DC-elm327HC/security"><img src="https://img.shields.io/badge/security-policy-available-176b46" alt="Security policy available"></a>
+  <a href="https://github.com/dcg0/DC-elm327HC/actions/workflows/ci.yml"><img src="https://github.com/dcg0/DC-elm327HC/actions/workflows/ci.yml/badge.svg" alt="Comprobaciones CI"></a>
+  <a href="https://github.com/dcg0/DC-elm327HC/actions/workflows/security.yml"><img src="https://github.com/dcg0/DC-elm327HC/actions/workflows/security.yml/badge.svg" alt="Comprobaciones de seguridad"></a>
 </p>
 
-![Logo DC-ELM327](assets/images/icon.png)
+![Icono DC-ELM327HC](assets/images/icon.png)
 
-[![Checks](https://github.com/dcg0/DC-elm327HC/actions/workflows/ci.yml/badge.svg)](https://github.com/dcg0/DC-elm327HC/actions/workflows/ci.yml)
+## Repositorio y descargas
 
-Aplicación Android profesional para diagnóstico OBD-II mediante adaptadores ELM327. Incluye conexión Bluetooth clásico SPP y BLE, tablero de sensores, terminal AT, lectura/borrado de DTC, reconexión automática y reporte PDF.
+- Código fuente: [dcg0/DC-elm327HC](https://github.com/dcg0/DC-elm327HC).
+- APK de prueba publicada: [última versión en GitHub Releases](https://github.com/dcg0/DC-elm327HC/releases/latest). La release incluye `app-release.apk` y `SHA256SUMS.txt`.
+- También puedes generar una APK debug desde GitHub: abre [Build Android APK](https://github.com/dcg0/DC-elm327HC/actions/workflows/android-apk.yml), elige **Run workflow** y descarga el artefacto `DC-ELM327-debuggable-review-apk` al terminar.
 
-## Estado real del proyecto
+Las APK de revisión son para pruebas en dispositivos. Para distribuir en Google Play, genera una compilación de producción con el perfil EAS `production` y protege las credenciales de firma.
 
-El código fuente y la configuración están publicados en:
+## Funciones
 
-**[Repositorio GitHub DC-elm327HC](https://github.com/dcg0/DC-elm327HC)**
+- Escaneo de adaptadores Bluetooth clásico y BLE, con nombre, dirección, modo y estado de emparejamiento.
+- Permisos Bluetooth de Android 12+ y permisos de ubicación en versiones anteriores cuando el sistema los requiere.
+- Emparejamiento manual cuando el adaptador lo solicita; algunos usan PIN como `0000` o `1234`.
+- Conexión SPP con el UUID estándar y perfiles BLE comunes de adaptadores ELM327.
+- Handshake ELM327 con `ATZ`, `ATE0`, `ATL0`, `ATS0`, `ATH0`, `ATAT1` y `ATSP0`, reintentos y reconexión ante pérdida del enlace.
+- Cola serial para evitar que las lecturas automáticas, la terminal AT y el diagnóstico interfieran entre sí.
+- Detección automática del protocolo y fallback entre protocolos OBD-II comunes cuando la ECU no responde a la autodetección.
+- Telemetría de los PIDs disponibles: RPM, velocidad, temperaturas, carga, acelerador, MAF, presiones, voltaje del módulo y otros valores estándar.
+- Lectura de DTC almacenados (`03`), pendientes (`07`), permanentes (`0A`) y freeze frame (`02`), además de VIN/identificación de ECU y estado de monitores cuando el vehículo los proporciona.
+- Base local de códigos con referencias SAE J2012 y referencias OEM seleccionadas por marca, modelo y año. Los códigos no reconocidos aparecen sin una descripción inventada.
+- Las fichas de códigos catalogados incluyen síntomas, causas probables, pruebas sugeridas, pasos de reparación y avisos de seguridad; contrástalas con el manual de servicio específico del vehículo.
+- Reporte PDF local con lecturas y códigos de la sesión.
 
-**[Descargas APK / Releases](https://github.com/dcg0/DC-elm327HC/releases/latest)**
+La vista previa web sirve para revisar la interfaz, pero un navegador no puede probar el Bluetooth nativo de Android. USB OTG aparece como método previsto en la interfaz, pero el transporte USB aún no está implementado en esta versión.
 
-Para generar una APK de revisión directamente en GitHub, abre **[Build Android APK](https://github.com/dcg0/DC-elm327HC/actions/workflows/android-apk.yml)**, pulsa **Run workflow** y descarga el artefacto `DC-ELM327-debuggable-review-apk` cuando termine.
+## Instalar dependencias y validar
 
-##Descargar APK
-La versión de prueba más reciente está disponible en GitHub Releases . También puedes descargar directamente la depuración de APK desde DC-ELM327-debug.apk .
-
-Esta APK está firmada con la clave debug y es para pruebas. Para publicar una versión de producción o subirla a Google Play, genera y protege una clave propia.
-
-En Windows:
-
-gradlew.bat clean test assembleDebug
-local.propertieses local a cada equipo y no se debe subir al repositorio. Android Studio puede abrir directamente la carpeta raíz del proyecto.
-
-Instalar en un dispositivo conectado
-Con adbdisponible y la depuración USB habilitada:
-
-adb install -r androbd/build/outputs/apk/debug/androbd-debug.apk
-Para probar el modo Demo, abra la aplicación y seleccione el modo de demostración desde la pantalla inicial o las opciones de conexión. Para una conexión real, conceda los permisos solicitados y seleccione el medio Bluetooth, BLE, USB o rojo correspondiente.
-
-Integración continúa
-Las acciones de GitHub se ejecutan automáticamente testy assembleDebugen cada solicitud push y pull. También se puede iniciar manualmente desde la pestaña Acciones . El flujo de trabajo publica la APK de depuración como artefacto descargable.
-
-Licencia
-Consulta LICENCIA . El proyecto conserva la licencia y atribuciones de sus componentes originales.
-
-- Escaneo de Bluetooth clásico y BLE.
-- Permisos Android 12+ (`BLUETOOTH_SCAN` y `BLUETOOTH_CONNECT`) y permisos de ubicación para versiones anteriores.
-- Detección de dispositivos emparejados y descubiertos con nombre, dirección y protocolo.
-- Emparejamiento con PIN manual, incluidos `0000` y `1234`.
-- Conexión SPP con UUID estándar y perfiles BLE frecuentes de adaptadores ELM327.
-- Reintentos de conexión y reconexión automática ante pérdida del enlace.
-- Cola serial para evitar colisiones entre sensores, terminal AT y diagnóstico.
-- Handshake ELM327 con `ATZ`, `ATE0`, `ATL0`, `ATS0`, `ATH0`, `ATAT1` y `ATSP0`.
-- Cascada de protocolos OBD-II cuando la autodetección no confirma comunicación.
-- RPM, velocidad, temperatura, carga, acelerador, MAF y otros PIDs disponibles.
-- Lectura ampliada de DTC almacenados (`03`), pendientes (`07`), permanentes (`0A`) y freeze frame (`02`), con identificación VIN/ECU mediante Mode 09 y estado de monitores mediante `0101`.
-- Más telemetría OBD-II estándar: temperatura de aceite y ambiente, presión de combustible y barométrica, avance de encendido, EGR/EVAP, voltaje del módulo, tiempo de marcha y distancia desde MIL.
-- PDF profesional con lecturas, códigos y sello digital de sesión.
-- Base local DTC con referencias SAE J2012 y referencias OEM seleccionadas por marca/modelo/año, buscador y selector de vehículo. Los códigos no reconocidos se muestran sin inventar una descripción.
-- Cada código catalogado incluye síntomas habituales, causas probables, pruebas recomendadas, pasos de reparación y advertencias de seguridad; son guías de referencia y deben contrastarse con el manual de servicio exacto.
-
-## Instalar y validar el código
+Requisitos: Node.js 22 y pnpm 9.12.0. Desde la raíz del repositorio:
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 pnpm check
 pnpm test
 pnpm exec eslint .
 ```
 
-La suite de pruebas existente contiene una prueba de autenticación omitida por depender del entorno; la validación de TypeScript y lint no reporta errores de código.
+GitHub Actions ejecuta TypeScript, Vitest y ESLint en cada push y pull request hacia `main`; la configuración está en `.github/workflows/ci.yml`. La prueba `auth.logout` permanece omitida porque depende de su entorno de autenticación.
 
-## Generar la APK
+## Generar una APK con EAS
 
-El proyecto incluye `eas.json` con un perfil `preview` configurado para APK interna:
-
-```bash
-pnpm install
-npx eas login
-npx eas build:configure
-npx eas build --platform android --profile preview
-```
-
-El archivo generado por EAS se descarga desde la página de la compilación. Para una distribución de tienda, usa el perfil `production`, que genera un Android App Bundle:
+El archivo [`eas.json`](eas.json) ya define dos perfiles: `preview` genera una APK interna para probar en dispositivos; `production` genera un Android App Bundle para distribución en tienda. Instala EAS CLI e inicia sesión:
 
 ```bash
-npx eas build --platform android --profile production
+npm install --global eas-cli
+eas login
 ```
 
-## Prueba física obligatoria
+Para generar la APK de prueba:
 
-1. Instala la APK en un Android real.
-2. Activa Bluetooth y concede **Dispositivos cercanos**; en Android anterior concede también ubicación.
-3. Enciende el ELM327 y empareja con `0000` o `1234` si el teléfono lo solicita.
-4. Abre **BIENVENIDO HC** y pulsa **BUSCAR**.
-5. Confirma nombre, dirección, modo SPP/BLE y conexión.
-6. Verifica la respuesta `ATZ`, el protocolo confirmado y los PIDs reales con el vehículo.
+```bash
+eas build --platform android --profile preview
+```
 
-Ningún APK puede garantizar detección fuera del alcance físico de radio. La distancia depende del adaptador, teléfono, antena, obstáculos, interferencia, visibilidad y permisos del sistema.
+Para generar el AAB de producción:
 
-## Automatización
+```bash
+eas build --platform android --profile production
+```
 
-GitHub Actions ejecuta automáticamente TypeScript, Vitest y ESLint en cada push y pull request hacia `main`. El workflow está en `.github/workflows/ci.yml`.
+Los archivos quedan disponibles en la página de la compilación de EAS. El perfil `preview` es la opción indicada para instalar y probar una APK directamente; el AAB de `production` se distribuye mediante Google Play.
+
+## Generar una APK local
+
+Primero instala las dependencias y genera el proyecto Android nativo, que no se versiona en este repositorio:
+
+```bash
+pnpm install --frozen-lockfile
+npx expo prebuild --platform android --non-interactive
+cd android
+./gradlew assembleDebug --no-daemon
+```
+
+En Windows, ejecuta el mismo `prebuild` y luego, dentro de `android`, usa:
+
+```powershell
+.\gradlew.bat assembleDebug --no-daemon
+```
+
+La APK queda en `android/app/build/outputs/apk/debug/app-debug.apk`. `local.properties` es local a cada equipo y no debe subirse al repositorio. Android Studio debe abrir la carpeta `android` generada.
+
+Para instalar una APK debug local en un dispositivo conectado con ADB y depuración USB habilitada:
+
+```bash
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+## Prueba física
+
+1. Instala una APK de prueba en un Android real y concede los permisos Bluetooth que solicite el sistema.
+2. Enciende el ELM327 y empareja desde Android si el adaptador lo requiere.
+3. Abre la pantalla de conexión, busca el adaptador y conéctalo por SPP o BLE.
+4. Comprueba la respuesta `ATZ`, el estado de conexión y las lecturas reales de la ECU.
+
+La detección depende del adaptador, el teléfono, la distancia, la interferencia y los permisos Android. Las funciones disponibles y los datos dependen del vehículo, la ECU y el firmware del adaptador.
+
+## Seguridad
+
+Consulta [SECURITY.md](SECURITY.md) para reportar vulnerabilidades de forma privada. No publiques detalles explotables en issues, discusiones o pull requests.

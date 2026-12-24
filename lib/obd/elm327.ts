@@ -1,5 +1,6 @@
 import { Platform } from "react-native";
 import { encode, decode } from "base-64";
+import { normalizeEcuCommand } from "./command";
 
 export type ConnectionMode = "classic" | "ble" | "usb";
 export type ObdReading = { name: string; value: string; unit: string; command: string; updatedAt: number };
@@ -351,7 +352,8 @@ export class Elm327Client {
   }
 
   async sendCommand(command: string): Promise<string> {
-    const raw = await this.rawTransact(command.trim(), 3000, 0);
+    const normalized = normalizeEcuCommand(command);
+    const raw = await this.rawTransact(normalized, 3000, 0);
     const clean = this.cleanResponse(raw);
     return clean || "(sin respuesta)";
   }
