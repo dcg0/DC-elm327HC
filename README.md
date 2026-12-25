@@ -107,3 +107,5 @@ La detección depende del adaptador, el teléfono, la distancia, la interferenci
 ## Seguridad
 
 Consulta [SECURITY.md](SECURITY.md) para reportar vulnerabilidades de forma privada. No publiques detalles explotables en issues, discusiones o pull requests.
+
+Las reglas portables de `.gitignore` se mantienen alineadas con la plantilla universal de `dcg0/DC-LAB`; se conservan además las reglas específicas de este proyecto.
